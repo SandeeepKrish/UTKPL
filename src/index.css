@@ -1,0 +1,8 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { background: #1c1c1c; }
+body { @apply bg-ink font-sans text-white antialiased; }
+select, input, textarea { @apply outline-none; }
+:focus-visible { @apply ring-2 ring-lime/70; }
