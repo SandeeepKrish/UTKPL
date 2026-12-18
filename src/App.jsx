@@ -6,6 +6,7 @@ import ProductTabs from './components/ProductTabs'
 import PropertiesForm from './components/PropertiesForm'
 import IntroPanel from './components/IntroPanel'
 import RfqPanel from './components/RfqPanel'
+import UnderDevelopment from './components/UnderDevelopment'
 import Footer from './components/Footer'
 
 const STORAGE_KEY = 'utkpl_rfq_items_v1'
@@ -21,6 +22,7 @@ function loadStoredRfq() {
 }
 
 export default function App() {
+  const [activeTab, setActiveTab] = useState('Products')
   const [category, setCategory] = useState('Quick Disconnects')
   const [values, setValues] = useState({})
   const [extra, setExtra] = useState('')
@@ -117,41 +119,58 @@ export default function App() {
   }
 
   const scrollToRfq = () => {
-    document.getElementById('rfq-section')?.scrollIntoView({ behavior: 'smooth' })
+    setActiveTab('Products')
+    setTimeout(() => {
+      document.getElementById('rfq-section')?.scrollIntoView({ behavior: 'smooth' })
+    }, 50)
   }
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-      <Header rfqCount={rfq.length} onRfqClick={scrollToRfq} />
+      <Header
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        rfqCount={rfq.length}
+        onRfqClick={scrollToRfq}
+      />
       <main className="relative mx-auto mt-12 w-full max-w-[960px] px-4 md:px-0">
-        <SectionTitle>Build a Solution</SectionTitle>
         <CoilBackground />
-        <div className="relative mt-16 grid gap-10 md:grid-cols-[1fr_390px] md:pl-3">
-          <div className="relative z-10">
-            <ProductTabs active={category} counts={categoryCounts} onChange={setCategory} />
-            <PropertiesForm
-              category={category}
-              values={values}
-              error={error}
+        {activeTab === 'Products' ? (
+          <>
+            <SectionTitle>Build a Solution</SectionTitle>
+            <div className="relative mt-16 grid gap-10 md:grid-cols-[1fr_390px] md:pl-3">
+              <div className="relative z-10">
+                <ProductTabs active={category} counts={categoryCounts} onChange={setCategory} />
+                <PropertiesForm
+                  category={category}
+                  values={values}
+                  error={error}
+                  isExporting={isExporting}
+                  onChange={handleChange}
+                  onSubmit={handleSubmit}
+                />
+              </div>
+              <IntroPanel value={extra} onChange={handleExtraChange} />
+            </div>
+            {status && (
+              <p role="status" className="relative z-10 mt-6 text-[12px] font-semibold text-lime">
+                {status}
+              </p>
+            )}
+            <RfqPanel
+              items={rfq}
               isExporting={isExporting}
-              onChange={handleChange}
-              onSubmit={handleSubmit}
+              onDownload={() => runExport(rfq)}
+              onRemove={handleRemoveItem}
+              onClear={handleClearRfq}
             />
-          </div>
-          <IntroPanel value={extra} onChange={handleExtraChange} />
-        </div>
-        {status && (
-          <p role="status" className="relative z-10 mt-6 text-[12px] font-semibold text-lime">
-            {status}
-          </p>
+          </>
+        ) : (
+          <>
+            <SectionTitle>UTKPL</SectionTitle>
+            <UnderDevelopment tab={activeTab} onBack={() => setActiveTab('Products')} />
+          </>
         )}
-        <RfqPanel
-          items={rfq}
-          isExporting={isExporting}
-          onDownload={() => runExport(rfq)}
-          onRemove={handleRemoveItem}
-          onClear={handleClearRfq}
-        />
       </main>
       <Footer />
     </div>

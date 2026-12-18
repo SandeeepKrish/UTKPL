@@ -1,6 +1,16 @@
-export default function Logo() {
+export default function Logo({ onClick }) {
   return (
-    <a href="/" className="flex items-center gap-2" aria-label="UTKPL home">
+    <a
+      href="/"
+      onClick={(e) => {
+        if (onClick) {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+      className="flex items-center gap-2"
+      aria-label="UTKPL home"
+    >
       <svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true">
         <circle cx="21" cy="21" r="18" stroke="#7ab648" strokeWidth="3" />
         <circle cx="21" cy="21" r="11" stroke="#0b5e86" strokeWidth="3" />
